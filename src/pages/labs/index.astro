@@ -1,0 +1,64 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { participatingLabs } from "@/data/labs";
+import UsLabMap from "@/components/UsLabMap.astro";
+
+const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.university) || a.name.localeCompare(b.name));
+const activeStates = [...new Set(labs.map((lab) => lab.stateCode))].sort();
+const universities = [...new Map(labs.map((lab) => [lab.university, {
+  university: lab.university,
+  location: lab.location,
+  latitude: lab.latitude,
+  longitude: lab.longitude,
+  isHost: lab.isHost ?? false
+}])).values()].sort((a, b) => Number(b.isHost) - Number(a.isHost) || a.university.localeCompare(b.university));
+---
+
+<BaseLayout title="Labs & Universities">
+  <section class="grid">
+    <div>
+      <p class="eyebrow">Participating Groups</p>
+      <h1>Labs & Universities</h1>
+      <p>
+        MiDNAno brings together research groups across the Midwest and nearby partner institutions.
+      </p>
+    </div>
+
+    <UsLabMap activeStates={activeStates} universities={universities} />
+
+    <div class="cards">
+      {labs.map((lab) => (
+        <article class="panel card">
+          <p class="eyebrow">{lab.university}</p>
+          <h2 class="lab-name">{lab.name}</h2>
+          <p class="meta">{lab.location}</p>
+          {lab.representedBy && lab.representedBy.length > 0 && (
+            <ul class="lab-members">
+              {lab.representedBy.map((name) => (
+                <li>{name}</li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lab-name {
+    font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+  }
+
+  .lab-members {
+    margin: 0.6rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.25;
+  }
+
+  .lab-members li + li {
+    margin-top: 0.15rem;
+  }
+</style>

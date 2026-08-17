@@ -1,0 +1,185 @@
+---
+import rawMapSvg from "../assets/us-map.svg?raw";
+import { geoAlbersUsa } from "d3-geo";
+
+type UniversityPoint = {
+  university: string;
+  location: string;
+  latitude: number;
+  longitude: number;
+  isHost?: boolean;
+};
+
+interface Props {
+  activeStates: string[];
+  universities: UniversityPoint[];
+}
+
+const { activeStates, universities } = Astro.props;
+const normalizedStates = [...new Set(activeStates.map((code) => code.toLowerCase()))].sort();
+const projection = geoAlbersUsa().translate([473, 287]).scale(1250);
+const projectedUniversities = universities
+  .map((university) => {
+    const point = projection([university.longitude, university.latitude]);
+    if (!point) return null;
+
+    return {
+      ...university,
+      mapX: point[0],
+      mapY: point[1]
+    };
+  })
+  .filter(Boolean);
+const hostUniversity = projectedUniversities.find((university) => university.isHost) ?? projectedUniversities[0];
+const overlayMarkup = `
+  <g class="map-routes">
+    ${
+      hostUniversity
+        ? projectedUniversities
+            .filter((university) => !university.isHost)
+            .map(
+              (university) =>
+                `<line x1="${hostUniversity.mapX}" y1="${hostUniversity.mapY}" x2="${university.mapX}" y2="${university.mapY}" class="route-line"></line>`
+            )
+            .join("")
+        : ""
+    }
+  </g>
+  <g class="map-markers">
+    ${projectedUniversities
+      .map(
+        (university) => `
+          <g class="marker-group${university.isHost ? " marker-host" : ""}">
+            <title>${university.university} (${university.location})</title>
+            ${university.isHost ? `<circle cx="${university.mapX}" cy="${university.mapY}" r="14" class="marker-ring"></circle>` : ""}
+            <circle cx="${university.mapX}" cy="${university.mapY}" r="${university.isHost ? 8 : 5.5}" class="marker-dot"></circle>
+          </g>
+        `
+      )
+      .join("")}
+  </g>
+`;
+const svgMarkup = rawMapSvg
+  .replace(/<\?xml[\s\S]*?\?>\s*/u, "")
+  .replace(/<title>[\s\S]*?<\/title>/u, "")
+  .replace(/<svg([^>]*)width="959" height="593"([^>]*)>/u, '<svg$1viewBox="0 0 959 593"$2>')
+  .replace(
+    /<defs>[\s\S]*?<\/defs>/u,
+    `<defs>
+      <style type="text/css">
+        .state {fill:rgba(255,255,255,0.08)}
+        .borders {stroke:rgba(255,255,255,0.16); stroke-width:1.1}
+        .dccircle {display:yes}
+        .separator1 {stroke:rgba(255,255,255,0.22); stroke-width:2}
+        .route-line {stroke:rgba(255,212,138,0.7); stroke-width:2.2; stroke-dasharray:2 8; stroke-linecap:round}
+        .marker-dot {fill:#bfeeff; stroke:rgba(9,17,31,0.9); stroke-width:2}
+        .marker-host .marker-dot {fill:#f59e0b}
+        .marker-ring {fill:none; stroke:rgba(245,158,11,0.35); stroke-width:3}
+      </style>
+      <linearGradient id="midnano-highlight" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7dd3fc"></stop>
+        <stop offset="100%" stop-color="#f59e0b"></stop>
+      </linearGradient>
+    </defs>`
+  )
+  .replace(/<\/svg>\s*$/u, `${overlayMarkup}</svg>`);
+---
+
+<section class="panel map-panel">
+  <div>
+    <p class="eyebrow">Attendee Footprint</p>
+    <h2>Where Participating Labs Came From</h2>
+    <p class="meta">Highlighted states are derived directly from the universities listed on this page.</p>
+  </div>
+
+  <div
+    class:list={["us-map", ...normalizedStates.map((code) => `state-${code}`)]}
+    aria-label="Map of the United States showing attendee states"
+    set:html={svgMarkup}
+  />
+</section>
+
+<style>
+  .map-panel {
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.2rem;
+    width: min(860px, 100%);
+    justify-self: center;
+  }
+
+  .us-map :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.18));
+  }
+
+  .us-map :global(.state) {
+    fill: rgba(255, 255, 255, 0.08);
+  }
+
+  .us-map :global(.state path) {
+    transition: fill 180ms ease, opacity 180ms ease;
+  }
+
+  .us-map :global(.borders) {
+    stroke: rgba(255, 255, 255, 0.16);
+  }
+
+  .us-map :global(.separator1) {
+    stroke: rgba(255, 255, 255, 0.22);
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(svg) {
+    filter: drop-shadow(0 10px 24px rgba(41, 55, 79, 0.08));
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.state) {
+    fill: rgba(26, 35, 55, 0.12);
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.borders) {
+    stroke: rgba(31, 41, 55, 0.28);
+    stroke-width: 1.2;
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.separator1) {
+    stroke: rgba(31, 41, 55, 0.34);
+    stroke-width: 2.2;
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.route-line) {
+    stroke: rgba(180, 83, 9, 0.6);
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.marker-dot) {
+    fill: #2563eb;
+    stroke: rgba(255, 255, 255, 0.96);
+    stroke-width: 2.4;
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.marker-host .marker-dot) {
+    fill: #ea580c;
+  }
+
+  :global(html[data-theme="light"]) .us-map :global(.marker-ring) {
+    stroke: rgba(234, 88, 12, 0.3);
+  }
+
+  .us-map.state-oh :global(.oh),
+  .us-map.state-in :global(.in),
+  .us-map.state-il :global(.il),
+  .us-map.state-pa :global(.pa),
+  .us-map.state-nc :global(.nc),
+  .us-map.state-tx :global(.tx) {
+    fill: url(#midnano-highlight);
+  }
+
+  @media (max-width: 720px) {
+    .map-panel {
+      padding: 1.1rem;
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ProgramTable from "@/components/ProgramTable.astro";
+import { getConferenceContent } from "@/lib/conference";
+
+const { program, talkMap } = await getConferenceContent();
+---
+
+<BaseLayout title="Program">
+  <section class="grid">
+    <div>
+      <p class="eyebrow">Schedule / Program</p>
+      <h1>{program.title}</h1>
+      <p>The schedule structure mirrors the original theme: days contain rooms, and rooms contain timed talk slots.</p>
+    </div>
+    <ProgramTable program={program} talkMap={talkMap} />
+  </section>
+</BaseLayout>

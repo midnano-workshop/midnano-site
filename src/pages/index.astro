@@ -1,0 +1,273 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { currentMeeting, getUpcomingMeeting } from "@/data/meetings";
+import { resolveLinkHref } from "@/lib/links";
+import { participatingLabs } from "@/data/labs";
+
+const meeting = currentMeeting;
+const { conference } = meeting;
+const upcomingMeeting = getUpcomingMeeting();
+const rotatingTetSvg = meeting.theme.heroArt?.rotatingSvg ?? "/images/backbone-tet2.svg";
+const orbitingIcosaSvg = meeting.theme.heroArt?.orbitingSvg ?? "/images/backbone-icosa2.svg";
+const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.university) || a.name.localeCompare(b.name));
+---
+
+<BaseLayout>
+  <div class="home-flow">
+    <section class="home-stage">
+      <div class="background-orbits" aria-hidden="true">
+        <img class="orbiter orbiter-rotating" src={rotatingTetSvg} alt="" loading="eager" decoding="async" />
+        <div class="orbit-track">
+          <img class="orbiter orbiter-orbiting" src={orbitingIcosaSvg} alt="" loading="eager" decoding="async" />
+        </div>
+      </div>
+      <section class="hero panel">
+        <p class="eyebrow">{conference.homepage.date} • {conference.homepage.location}</p>
+        <h1>{conference.title}</h1>
+        <p>{conference.homepage.intro}</p>
+        <div class="actions">
+          {conference.homepage.cta.map((link, index) => (
+            <a class={`button ${index > 0 ? "secondary" : ""}`} href={resolveLinkHref(link)}>
+              {link.name}
+            </a>
+          ))}
+        </div>
+      </section>
+    </section>
+
+    {upcomingMeeting && (
+      <section class="panel upcoming-meeting">
+        <div>
+          <p class="eyebrow">Upcoming Meeting</p>
+          <h2>{upcomingMeeting.title}</h2>
+          <p>
+            {upcomingMeeting.archive.dateLabel} • {upcomingMeeting.archive.locationLabel}
+          </p>
+          <p>{upcomingMeeting.archive.summary}</p>
+        </div>
+        <div class="actions">
+          <a class="button" href={upcomingMeeting.pages.overview}>View Upcoming Meeting</a>
+          <a class="button secondary" href="/meetings/">Browse All Meetings</a>
+        </div>
+      </section>
+    )}
+
+    <section class="grid">
+      <div>
+        <p class="eyebrow">Commemoration</p>
+        <h2>Group Photo</h2>
+        <p>
+          Participants of the 2026 MiDNAno workshop
+        </p>
+      </div>
+      <section class="panel photo-panel">
+        <img
+          src={meeting.photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg"}
+          alt={meeting.photo?.alt ?? "Group photo"}
+          class="group-photo"
+        />
+        <div class="actions">
+          <a class="button secondary" href="/photo/">Open Photo Page</a>
+          {meeting.photo?.fullSrc && <a class="button secondary" href={meeting.photo.fullSrc} download>Download Original</a>}
+        </div>
+      </section>
+    </section>
+
+    <section class="grid">
+      <div>
+        <p class="eyebrow">Participating Groups</p>
+        <h2>Labs & Universities</h2>
+        <p>
+          Participating research groups from across the region are highlighted below, with the full
+          attendee footprint and university map available on the dedicated labs page.
+        </p>
+      </div>
+      <div class="cards">
+        {labs.map((lab) => (
+          <article class="panel card">
+            <p class="eyebrow">{lab.university}</p>
+            <h3 class="lab-name">{lab.name}</h3>
+            <p class="meta">{lab.location}</p>
+            {lab.representedBy && lab.representedBy.length > 0 && (
+              <ul class="lab-members">
+                {lab.representedBy.map((name) => (
+                  <li>{name}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+      <div class="actions">
+        <a class="button secondary" href="/labs/">See Full Labs & Universities Page</a>
+        <a class="button secondary" href="/meetings/">Browse Meetings Archive</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-flow {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .home-stage {
+    position: relative;
+    isolation: isolate;
+    min-height: 70vh;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  }
+
+  .background-orbits {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .orbiter {
+    position: absolute;
+    display: block;
+    width: min(62vw, 760px);
+    max-width: none;
+    height: auto;
+    opacity: 0.72;
+    filter: saturate(1.05) brightness(1.05) drop-shadow(0 0 36px rgba(125, 211, 252, 0.12));
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .orbiter-rotating {
+    top: 50%;
+    left: 76%;
+    transform: translate(-50%, -50%) scale(1);
+    animation: slow-spin 80s linear infinite;
+  }
+
+  .orbit-track {
+    position: absolute;
+    inset: -8% -6%;
+    animation: orbit-sweep 42s linear infinite;
+    transform-origin: center;
+  }
+
+  .orbiter-orbiting {
+    top: 12%;
+    left: 62%;
+    width: min(30vw, 400px);
+    opacity: 0.5;
+    filter: saturate(1.02) brightness(1.02) drop-shadow(0 0 28px rgba(245, 158, 11, 0.12));
+    animation: counter-spin 34s linear infinite;
+  }
+
+  .photo-panel {
+    padding: 1.25rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .upcoming-meeting {
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .group-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+  }
+
+  .lab-name {
+    font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  }
+
+  .lab-members {
+    margin: 0.6rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.5;
+  }
+
+  .lab-members li + li {
+    margin-top: 0.15rem;
+  }
+
+  @keyframes slow-spin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(360deg) scale(1);
+    }
+  }
+
+  @keyframes counter-spin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(-360deg) scale(1);
+    }
+  }
+
+  @keyframes orbit-sweep {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .home-stage {
+      grid-template-columns: 1fr;
+    }
+
+    .background-orbits {
+      inset: 0;
+    }
+
+    .upcoming-meeting {
+      grid-template-columns: 1fr;
+    }
+
+    .orbiter {
+      width: min(95vw, 560px);
+      opacity: 0.24;
+    }
+
+    .orbiter-rotating {
+      left: 50%;
+      top: 58%;
+    }
+
+    .orbit-track {
+      inset: -2%;
+      animation-duration: 56s;
+    }
+
+    .orbiter-orbiting {
+      top: 14%;
+      left: 60%;
+      width: min(42vw, 260px);
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbiter {
+      animation: none;
+    }
+  }
+</style>

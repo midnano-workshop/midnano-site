@@ -1,0 +1,107 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getMeetingPageLinks, getMeetings, type MeetingConfig } from "@/data/meetings";
+
+export function getStaticPaths() {
+  return getMeetings().map((meeting) => ({
+    params: { slug: meeting.slug },
+    props: { meeting }
+  }));
+}
+
+const { meeting } = Astro.props as { meeting: MeetingConfig };
+const pageLinks = getMeetingPageLinks(meeting);
+const siblings = getMeetings().filter((entry) => entry.slug !== meeting.slug);
+---
+
+<BaseLayout title={`${meeting.archive.year} Overview`} meeting={meeting}>
+  <div class="grid meeting-overview">
+    <section class="panel hero">
+      <p class="eyebrow">{meeting.archive.dateLabel} • {meeting.archive.locationLabel}</p>
+      <h1>{meeting.conference.title}</h1>
+      <p>{meeting.archive.summary}</p>
+      <div class="actions">
+        {pageLinks.map((link, index) => (
+          <a class={`button ${index > 0 ? "secondary" : ""}`} href={link.href}>{link.label}</a>
+        ))}
+      </div>
+    </section>
+
+    <section class="grid info-grid">
+      <article class="panel prose">
+        <p class="eyebrow">Venue</p>
+        <h2>{meeting.conference.venue.name}</h2>
+        <p>{meeting.conference.venue.address.join(", ")}</p>
+      </article>
+
+      <article class="panel prose">
+        <p class="eyebrow">Organizing Committee</p>
+        <h2>{meeting.organizer.hostName}</h2>
+        <p>
+          Host lab:
+          <a href={meeting.organizer.hostLabUrl} target="_blank" rel="noreferrer">
+            {meeting.organizer.hostLabName ?? meeting.organizer.hostLabUrl}
+          </a>
+        </p>
+      </article>
+    </section>
+
+    {meeting.photo && (
+      <section class="panel photo-panel">
+        <div>
+          <p class="eyebrow">Commemoration</p>
+          <h2>{meeting.photo.title ?? "Group Photo"}</h2>
+          <p>{meeting.photo.description}</p>
+        </div>
+        <img src={meeting.photo.webSrc} alt={meeting.photo.alt} class="group-photo" />
+        {meeting.photo.fullSrc && (
+          <div class="actions">
+            <a class="button secondary" href={meeting.photo.fullSrc} download>Download Original</a>
+          </div>
+        )}
+      </section>
+    )}
+
+    {siblings.length > 0 && (
+      <section class="grid">
+        <div>
+          <p class="eyebrow">Other Meetings</p>
+          <h2>Continue through the archive</h2>
+        </div>
+        <div class="cards">
+          {siblings.map((entry) => (
+            <a class="panel card" href={entry.pages.overview}>
+              <p class="eyebrow">{entry.archive.year}</p>
+              <h3>{entry.title}</h3>
+              <p class="meta">{entry.archive.dateLabel} • {entry.archive.locationLabel}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .meeting-overview {
+    gap: 1.5rem;
+  }
+
+  .info-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  .photo-panel {
+    padding: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .group-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+  }
+</style>

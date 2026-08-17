@@ -1,0 +1,33 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { currentMeeting } from "@/data/meetings";
+
+const meeting = currentMeeting;
+const photo = meeting.photo;
+---
+
+<BaseLayout title="Group Photo">
+  <section class="grid">
+    <div>
+      <p class="eyebrow">Commemoration</p>
+      <h1>{photo?.title ?? `${meeting.title} Group Photo`}</h1>
+      <p>{photo?.description ?? `A shared photo page for participants and collaborators who joined ${meeting.conference.title}.`}</p>
+    </div>
+
+    <section class="panel" style="padding: 1.5rem;">
+      <img
+        src={photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg"}
+        alt={photo?.alt ?? "Group photo"}
+        style="display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line);"
+      />
+      {photo?.fullSrc && (
+        <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a class="button secondary" href={photo.fullSrc} download>
+            Download Full-Resolution Original
+          </a>
+        </div>
+      )}
+    </section>
+
+  </section>
+</BaseLayout>

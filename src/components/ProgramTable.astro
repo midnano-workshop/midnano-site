@@ -1,0 +1,129 @@
+---
+import type { TalkEntry } from "@/lib/conference";
+import type { ProgramConfig } from "@/data/program";
+
+interface Props {
+  program: ProgramConfig;
+  talkMap: Map<string, TalkEntry>;
+}
+
+const { program, talkMap } = Astro.props;
+
+function getSlotKind(name: string) {
+  const normalized = name.toLowerCase();
+
+  if (normalized.includes("breakfast") || normalized.includes("lunch") || normalized.includes("dinner")) {
+    return "meal";
+  }
+
+  if (normalized.startsWith("break")) {
+    return "break";
+  }
+
+  if (normalized.includes("session") || normalized.includes("invited speaker") || normalized.includes("open discussion") || normalized.includes("wrap up") || normalized.includes("end midnano")) {
+    return "session";
+  }
+
+  return "talk";
+}
+---
+
+<div class="grid">
+  {program.days.map((day) => (
+    <section class="panel prose">
+      <p class="eyebrow">{day.date}</p>
+      <h2>{day.name ?? day.abbr ?? "Program Day"}</h2>
+      <table class="program-table">
+        <colgroup>
+          <col class="room-col" />
+          <col class="time-col" />
+          <col class="talk-col" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Time</th>
+            <th>Presentation / Activity</th>
+          </tr>
+        </thead>
+        <tbody>
+          {day.rooms.map((room) =>
+            room.talks.map((slot) => {
+              const talk = talkMap.get(slot.name);
+              const slotKind = getSlotKind(slot.name);
+              return (
+                <tr class={`slot-row slot-row-${slotKind}`}>
+                  <td>{room.name}</td>
+                  <td class="time-cell">{slot.time_start} - {slot.time_end}</td>
+                  <td class={`slot-description slot-description-${slotKind}`}>
+                    {talk ? talk.data.name : slot.name}
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </section>
+  ))}
+</div>
+
+<style>
+  .program-table .room-col {
+    width: 15%;
+  }
+
+  .program-table .time-col {
+    width: 10.5rem;
+  }
+
+  .program-table .talk-col {
+    width: auto;
+  }
+
+  .program-table .time-cell,
+  .program-table th:nth-child(2) {
+    white-space: nowrap;
+  }
+
+  .program-table .slot-row-break td {
+    background: rgba(245, 158, 11, 0.1);
+  }
+
+  .program-table .slot-row-meal td {
+    background: rgba(245, 158, 11, 0.1);
+  }
+
+  .program-table .slot-row-session td {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .program-table .slot-description-talk {
+    color: var(--brand);
+  }
+
+  .program-table .slot-description-session {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .program-table .slot-description-break {
+    color: #ffd48a;
+    font-weight: 600;
+  }
+
+  .program-table .slot-description-meal {
+    color: #ffd48a;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .program-table .room-col {
+      width: 20%;
+    }
+
+    .program-table .time-col {
+      width: 9.5rem;
+    }
+  }
+</style>

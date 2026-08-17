@@ -1,0 +1,44 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getMeetings } from "@/data/meetings";
+
+const meetings = getMeetings();
+---
+
+<BaseLayout title="Meetings Archive">
+  <section class="grid">
+    <div>
+      <p class="eyebrow">Meetings Archive</p>
+      <h1>Past, current, and future MiDNAno meetings</h1>
+      <p>
+        This archive keeps each meeting discoverable from one place while allowing every year to keep
+        its own theme, landing-page treatment, and supporting materials.
+      </p>
+    </div>
+
+    <div class="cards">
+      {meetings.map((meeting) => (
+        <article class="panel card archive-card">
+          <p class="eyebrow">{meeting.archive.year} • {meeting.archive.status}</p>
+          <h2>{meeting.title}</h2>
+          <p class="meta">{meeting.archive.dateLabel} • {meeting.archive.locationLabel}</p>
+          <p>{meeting.archive.summary}</p>
+          <div class="actions">
+            <a class="button" href={meeting.pages.overview}>Open Meeting Overview</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-card {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .archive-card h2 {
+    margin-bottom: 0;
+  }
+</style>

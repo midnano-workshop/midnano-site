@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { currentMeeting } from "@/data/meetings";
+
+const { conference } = currentMeeting;
+---
+
+<BaseLayout title="Location">
+  <section class="grid">
+    <div>
+      <p class="eyebrow">Location</p>
+      <h1>{conference.venue.name}</h1>
+      <p>{conference.venue.address.join(", ")}</p>
+    </div>
+    {conference.venue.map_embed_url && (
+      <div class="panel" style="padding: 1rem;">
+        <iframe
+          title="Venue map"
+          src={conference.venue.map_embed_url}
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+        />
+      </div>
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,347 @@
+---
+import { buildMeetingThemeCss, currentMeeting, getNavigationLinks, type MeetingConfig } from "@/data/meetings";
+
+interface Props {
+  title?: string;
+  description?: string;
+  meeting?: MeetingConfig;
+}
+
+const meeting = Astro.props.meeting ?? currentMeeting;
+const { conference } = meeting;
+const { title, description = conference.description } = Astro.props;
+const pageTitle = title ? `${title} | ${conference.title}` : conference.title;
+const navigationLinks = getNavigationLinks(meeting);
+const themeCss = buildMeetingThemeCss(meeting);
+---
+
+<!doctype html>
+<html lang={conference.lang} data-layout-variant={meeting.theme.layoutVariant ?? "default"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem("midnano-theme");
+        const storedPalette = localStorage.getItem("midnano-light-palette");
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (systemDark ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.lightPalette = storedPalette || "palette-a";
+      })();
+    </script>
+    <style is:inline set:html={themeCss}></style>
+    <style is:global>
+      :root {
+        --font-body: "Sora", "Avenir Next", "Segoe UI", sans-serif;
+        --font-display: "Space Grotesk", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+        --bg: #09111f;
+        --surface: rgba(11, 19, 34, 0.88);
+        --text: #f3f7ff;
+        --muted: #b6c2d9;
+        --line: rgba(214, 227, 255, 0.16);
+        --brand: #7dd3fc;
+        --brand-2: #f59e0b;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+        --radius: 22px;
+        --header-bg: rgba(5, 9, 19, 0.78);
+        --button-text: #08111d;
+        --bg-top-glow: rgba(14, 165, 233, 0.18);
+        --bg-side-glow: rgba(245, 158, 11, 0.14);
+        --bg-gradient-start: #0b1325;
+        --bg-gradient-end: #050913;
+      }
+
+      :root[data-theme="light"] {
+        --bg: #f5f0e6;
+        --surface: rgba(255, 252, 246, 0.88);
+        --text: #18212e;
+        --muted: #49596d;
+        --line: rgba(24, 33, 46, 0.14);
+        --brand: #0f766e;
+        --brand-2: #b45309;
+        --shadow: 0 18px 48px rgba(27, 37, 52, 0.12);
+        --header-bg: rgba(245, 240, 230, 0.8);
+        --button-text: #f8fafc;
+        --bg-top-glow: rgba(8, 145, 178, 0.12);
+        --bg-side-glow: rgba(249, 115, 22, 0.10);
+        --bg-gradient-start: #fcfeff;
+        --bg-gradient-end: #edf4fb;
+      }
+
+      :root[data-theme="light"][data-light-palette="palette-a"] {
+        --bg: #f4f7fb;
+        --surface: rgba(255, 255, 255, 0.9);
+        --text: #162033;
+        --muted: #4a6077;
+        --line: rgba(22, 32, 51, 0.14);
+        --brand: #0891b2;
+        --brand-2: #f97316;
+        --shadow: 0 18px 48px rgba(20, 37, 63, 0.12);
+        --header-bg: rgba(244, 247, 251, 0.84);
+        --button-text: #f8fafc;
+        --bg-top-glow: rgba(8, 145, 178, 0.12);
+        --bg-side-glow: rgba(249, 115, 22, 0.10);
+        --bg-gradient-start: #fcfeff;
+        --bg-gradient-end: #edf4fb;
+      }
+
+      :root[data-theme="light"][data-light-palette="palette-b"] {
+        --bg: #f7fbff;
+        --surface: rgba(255, 255, 255, 0.92);
+        --text: #18213d;
+        --muted: #4f5e86;
+        --line: rgba(24, 33, 61, 0.14);
+        --brand: #2563eb;
+        --brand-2: #eab308;
+        --shadow: 0 18px 48px rgba(36, 64, 122, 0.12);
+        --header-bg: rgba(247, 251, 255, 0.86);
+        --button-text: #f8fafc;
+        --bg-top-glow: rgba(37, 99, 235, 0.14);
+        --bg-side-glow: rgba(234, 179, 8, 0.12);
+        --bg-gradient-start: #fcfdff;
+        --bg-gradient-end: #eef6ff;
+      }
+
+      :root[data-theme="light"][data-light-palette="palette-c"] {
+        --bg: #fff8f3;
+        --surface: rgba(255, 255, 255, 0.9);
+        --text: #202030;
+        --muted: #64556a;
+        --line: rgba(32, 32, 48, 0.14);
+        --brand: #0f766e;
+        --brand-2: #ea580c;
+        --shadow: 0 18px 48px rgba(55, 37, 37, 0.12);
+        --header-bg: rgba(255, 248, 243, 0.86);
+        --button-text: #f8fafc;
+        --bg-top-glow: rgba(15, 118, 110, 0.12);
+        --bg-side-glow: rgba(234, 88, 12, 0.12);
+        --bg-gradient-start: #fffdf9;
+        --bg-gradient-end: #fff0e5;
+      }
+
+      * { box-sizing: border-box; }
+      html {
+        font-family: var(--font-body);
+        font-size: 18px;
+        background:
+          radial-gradient(circle at top, var(--bg-top-glow) 0%, transparent 24%),
+          radial-gradient(circle at 85% 15%, var(--bg-side-glow) 0%, transparent 18%),
+          linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg) 42%, var(--bg-gradient-end) 100%);
+        color: var(--text);
+      }
+      html[data-theme="light"] {
+        background:
+          radial-gradient(circle at top, var(--bg-top-glow) 0%, transparent 24%),
+          radial-gradient(circle at 85% 15%, var(--bg-side-glow) 0%, transparent 18%),
+          linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg) 42%, var(--bg-gradient-end) 100%);
+      }
+      html[data-theme="light"][data-light-palette="palette-b"] {
+        background:
+          radial-gradient(circle at top, var(--bg-top-glow) 0%, transparent 24%),
+          radial-gradient(circle at 85% 15%, var(--bg-side-glow) 0%, transparent 18%),
+          linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg) 42%, var(--bg-gradient-end) 100%);
+      }
+      html[data-theme="light"][data-light-palette="palette-c"] {
+        background:
+          radial-gradient(circle at top, var(--bg-top-glow) 0%, transparent 24%),
+          radial-gradient(circle at 85% 15%, var(--bg-side-glow) 0%, transparent 18%),
+          linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg) 42%, var(--bg-gradient-end) 100%);
+      }
+      body { margin: 0; }
+      a { color: inherit; }
+      .shell { width: min(1380px, calc(100% - 2.5rem)); margin: 0 auto; }
+      header { position: sticky; top: 0; backdrop-filter: blur(14px); background: var(--header-bg); border-bottom: 1px solid var(--line); z-index: 10; }
+      nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 72px; }
+      .nav-main { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; }
+      .brand {
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-decoration: none;
+        letter-spacing: -0.02em;
+        font-size: 1.25rem;
+      }
+      .nav-links { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+      .nav-links a { text-decoration: none; color: var(--muted); font-size: 1rem; }
+      main { padding: 3rem 0 5rem; }
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 0.98;
+        margin: 0 0 0.75rem;
+      }
+      h1 { font-size: clamp(2.5rem, 5.4vw, 4.8rem); }
+      h2 { font-size: clamp(1.65rem, 2.5vw, 2.25rem); }
+      h3 { font-size: 1.35rem; }
+      p { line-height: 1.7; color: var(--muted); font-size: 1.08rem; }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+      .grid { display: grid; gap: 1.25rem; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+      .card { padding: 1.25rem; text-decoration: none; }
+      .eyebrow {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.9rem;
+        color: var(--brand-2);
+      }
+      .meta { font-size: 1rem; color: var(--muted); }
+      .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+      .tag { border-radius: 999px; border: 1px solid var(--line); padding: 0.35rem 0.8rem; font-size: 0.95rem; color: var(--muted); }
+      .hero { padding: 2rem; display: grid; gap: 1rem; }
+      .hero h1 { font-size: clamp(2.9rem, 6.6vw, 5.2rem); max-width: 10ch; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+      .button { display: inline-flex; align-items: center; justify-content: center; padding: 0.9rem 1.25rem; border-radius: 999px; background: var(--brand); color: var(--button-text); text-decoration: none; font-size: 1rem; font-weight: 700; }
+      .button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 3rem;
+        min-height: 3rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+      .palette-picker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .palette-chip {
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 2px transparent;
+      }
+      .palette-chip[data-palette="palette-a"] { background: linear-gradient(135deg, #0891b2, #f97316); }
+      .palette-chip[data-palette="palette-b"] { background: linear-gradient(135deg, #2563eb, #eab308); }
+      .palette-chip[data-palette="palette-c"] { background: linear-gradient(135deg, #0f766e, #ea580c); }
+      .palette-chip.is-active { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9); }
+      html[data-theme="light"] .palette-picker { display: inline-flex; }
+      html[data-theme="dark"] .palette-picker { display: none; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 0.95rem; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 1rem; }
+      iframe { width: 100%; border: 0; border-radius: calc(var(--radius) - 8px); min-height: 360px; }
+      .prose { padding: 1.5rem; }
+      .prose :global(h2) { margin-top: 1.5rem; }
+      .prose :global(p), .prose :global(li) { color: var(--muted); font-size: 1.08rem; }
+      .site-footer {
+        padding: 0 0 2.5rem;
+      }
+      .site-footer p {
+        margin: 0;
+        text-align: center;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+      .site-footer a {
+        text-decoration: underline;
+        text-underline-offset: 0.14em;
+      }
+
+      @media (max-width: 720px) {
+        .shell { width: min(100% - 1rem, 1380px); }
+        nav { align-items: flex-start; padding: 0.9rem 0; flex-direction: column; }
+        .nav-main { flex-direction: column; align-items: flex-start; }
+        main { padding-top: 2rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <nav>
+          <div class="nav-main">
+            <a class="brand" href="/">{conference.title}</a>
+            <div class="nav-links">
+              {navigationLinks.map((link) => (
+                <a href={link.relative_url ?? link.absolute_url ?? "#"}>{link.name}</a>
+              ))}
+              <div class="palette-picker" aria-label="Light mode palettes">
+                <button class="palette-chip" type="button" aria-label="Palette 1" data-palette="palette-a"></button>
+                <button class="palette-chip" type="button" aria-label="Palette 2" data-palette="palette-b"></button>
+                <button class="palette-chip" type="button" aria-label="Palette 3" data-palette="palette-c"></button>
+              </div>
+              <button class="theme-toggle" type="button" aria-label="Toggle light and dark mode" data-theme-toggle>
+                <span data-theme-icon>◐</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <slot />
+    </main>
+    <footer class="shell site-footer">
+      <p>
+        Site created by Rebecca Taylor - Powered by Astro, adapted from the
+        <a href="https://github.com/DigitaleGesellschaft/jekyll-theme-conference">jekyll-theme-conference</a>
+        template.
+      </p>
+    </footer>
+    <script is:inline>
+      (() => {
+        const button = document.querySelector("[data-theme-toggle]");
+        const icon = document.querySelector("[data-theme-icon]");
+        const paletteButtons = Array.from(document.querySelectorAll("[data-palette]"));
+        const root = document.documentElement;
+        if (!button || !icon) return;
+
+        const sync = () => {
+          const theme = root.dataset.theme === "light" ? "light" : "dark";
+          const palette = root.dataset.lightPalette || "palette-a";
+          icon.textContent = theme === "light" ? "☀" : "☾";
+          button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+          button.setAttribute("title", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+          paletteButtons.forEach((paletteButton) => {
+            const active = paletteButton.getAttribute("data-palette") === palette;
+            paletteButton.classList.toggle("is-active", active);
+            paletteButton.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        };
+
+        button.addEventListener("click", () => {
+          const next = root.dataset.theme === "light" ? "dark" : "light";
+          root.dataset.theme = next;
+          localStorage.setItem("midnano-theme", next);
+          sync();
+        });
+
+        paletteButtons.forEach((paletteButton) => {
+          paletteButton.addEventListener("click", () => {
+            const palette = paletteButton.getAttribute("data-palette");
+            if (!palette) return;
+            root.dataset.lightPalette = palette;
+            localStorage.setItem("midnano-light-palette", palette);
+            if (root.dataset.theme !== "light") {
+              root.dataset.theme = "light";
+              localStorage.setItem("midnano-theme", "light");
+            }
+            sync();
+          });
+        });
+
+        sync();
+      })();
+    </script>
+  </body>
+</html>
