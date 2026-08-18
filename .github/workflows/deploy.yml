@@ -37,7 +37,7 @@ jobs:
       - name: Build site
         env:
           SITE_URL: https://midnano-workshop.github.io
-          SITE_BASE: /midnano-site
+          SITE_BASE: /
         run: npm run build
 
       - name: Upload artifact
