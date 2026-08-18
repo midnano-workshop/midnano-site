@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMeetings } from "@/data/meetings";
+import { withBasePath } from "@/lib/links";
 
 const meetings = getMeetings();
 ---
@@ -24,7 +25,7 @@ const meetings = getMeetings();
           <p class="meta">{meeting.archive.dateLabel} • {meeting.archive.locationLabel}</p>
           <p>{meeting.archive.summary}</p>
           <div class="actions">
-            <a class="button" href={meeting.pages.overview}>Open Meeting Overview</a>
+            <a class="button" href={withBasePath(meeting.pages.overview)}>Open Meeting Overview</a>
           </div>
         </article>
       ))}

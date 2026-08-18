@@ -1,14 +1,16 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { currentMeeting, getUpcomingMeeting } from "@/data/meetings";
-import { resolveLinkHref } from "@/lib/links";
+import { resolveLinkHref, withBasePath } from "@/lib/links";
 import { participatingLabs } from "@/data/labs";
 
 const meeting = currentMeeting;
 const { conference } = meeting;
 const upcomingMeeting = getUpcomingMeeting();
-const rotatingTetSvg = meeting.theme.heroArt?.rotatingSvg ?? "/images/backbone-tet2.svg";
-const orbitingIcosaSvg = meeting.theme.heroArt?.orbitingSvg ?? "/images/backbone-icosa2.svg";
+const rotatingTetSvg = withBasePath(meeting.theme.heroArt?.rotatingSvg ?? "/images/backbone-tet2.svg");
+const orbitingIcosaSvg = withBasePath(meeting.theme.heroArt?.orbitingSvg ?? "/images/backbone-icosa2.svg");
+const groupPhotoSrc = withBasePath(meeting.photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg");
+const groupPhotoFullSrc = meeting.photo?.fullSrc ? withBasePath(meeting.photo.fullSrc) : null;
 const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.university) || a.name.localeCompare(b.name));
 ---
 
@@ -37,17 +39,15 @@ const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.
 
     {upcomingMeeting && (
       <section class="panel upcoming-meeting">
-        <div>
-          <p class="eyebrow">Upcoming Meeting</p>
-          <h2>{upcomingMeeting.title}</h2>
-          <p>
-            {upcomingMeeting.archive.dateLabel} • {upcomingMeeting.archive.locationLabel}
-          </p>
-          <p>{upcomingMeeting.archive.summary}</p>
-        </div>
+        <p class="eyebrow">Upcoming Meeting</p>
+        <h2>{upcomingMeeting.title}</h2>
+        <p>
+          {upcomingMeeting.archive.dateLabel} • {upcomingMeeting.archive.locationLabel}
+        </p>
+        <p>{upcomingMeeting.archive.summary}</p>
         <div class="actions">
-          <a class="button" href={upcomingMeeting.pages.overview}>View Upcoming Meeting</a>
-          <a class="button secondary" href="/meetings/">Browse All Meetings</a>
+          <a class="button" href={withBasePath(upcomingMeeting.pages.overview)}>View Upcoming Meeting</a>
+          <a class="button secondary" href={withBasePath("/meetings/")}>Browse All Meetings</a>
         </div>
       </section>
     )}
@@ -62,13 +62,13 @@ const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.
       </div>
       <section class="panel photo-panel">
         <img
-          src={meeting.photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg"}
+          src={groupPhotoSrc}
           alt={meeting.photo?.alt ?? "Group photo"}
           class="group-photo"
         />
         <div class="actions">
-          <a class="button secondary" href="/photo/">Open Photo Page</a>
-          {meeting.photo?.fullSrc && <a class="button secondary" href={meeting.photo.fullSrc} download>Download Original</a>}
+          <a class="button secondary" href={withBasePath("/photo/")}>Open Photo Page</a>
+          {groupPhotoFullSrc && <a class="button secondary" href={groupPhotoFullSrc} download>Download Original</a>}
         </div>
       </section>
     </section>
@@ -99,8 +99,8 @@ const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.
         ))}
       </div>
       <div class="actions">
-        <a class="button secondary" href="/labs/">See Full Labs & Universities Page</a>
-        <a class="button secondary" href="/meetings/">Browse Meetings Archive</a>
+        <a class="button secondary" href={withBasePath("/labs/")}>See Full Labs & Universities Page</a>
+        <a class="button secondary" href={withBasePath("/meetings/")}>Browse Meetings Archive</a>
       </div>
     </section>
   </div>
@@ -174,8 +174,6 @@ const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.
     padding: 1.5rem;
     display: grid;
     gap: 1rem;
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .group-photo {
@@ -236,10 +234,6 @@ const labs = [...participatingLabs].sort((a, b) => a.university.localeCompare(b.
 
     .background-orbits {
       inset: 0;
-    }
-
-    .upcoming-meeting {
-      grid-template-columns: 1fr;
     }
 
     .orbiter {

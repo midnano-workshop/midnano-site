@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMeetingPageLinks, getMeetings, type MeetingConfig } from "@/data/meetings";
+import { withBasePath } from "@/lib/links";
 
 export function getStaticPaths() {
   return getMeetings().map((meeting) => ({
@@ -22,7 +23,7 @@ const siblings = getMeetings().filter((entry) => entry.slug !== meeting.slug);
       <p>{meeting.archive.summary}</p>
       <div class="actions">
         {pageLinks.map((link, index) => (
-          <a class={`button ${index > 0 ? "secondary" : ""}`} href={link.href}>{link.label}</a>
+          <a class={`button ${index > 0 ? "secondary" : ""}`} href={withBasePath(link.href)}>{link.label}</a>
         ))}
       </div>
     </section>
@@ -53,10 +54,10 @@ const siblings = getMeetings().filter((entry) => entry.slug !== meeting.slug);
           <h2>{meeting.photo.title ?? "Group Photo"}</h2>
           <p>{meeting.photo.description}</p>
         </div>
-        <img src={meeting.photo.webSrc} alt={meeting.photo.alt} class="group-photo" />
+        <img src={withBasePath(meeting.photo.webSrc)} alt={meeting.photo.alt} class="group-photo" />
         {meeting.photo.fullSrc && (
           <div class="actions">
-            <a class="button secondary" href={meeting.photo.fullSrc} download>Download Original</a>
+            <a class="button secondary" href={withBasePath(meeting.photo.fullSrc)} download>Download Original</a>
           </div>
         )}
       </section>
@@ -70,7 +71,7 @@ const siblings = getMeetings().filter((entry) => entry.slug !== meeting.slug);
         </div>
         <div class="cards">
           {siblings.map((entry) => (
-            <a class="panel card" href={entry.pages.overview}>
+            <a class="panel card" href={withBasePath(entry.pages.overview)}>
               <p class="eyebrow">{entry.archive.year}</p>
               <h3>{entry.title}</h3>
               <p class="meta">{entry.archive.dateLabel} • {entry.archive.locationLabel}</p>

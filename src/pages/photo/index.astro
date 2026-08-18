@@ -1,9 +1,12 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { currentMeeting } from "@/data/meetings";
+import { withBasePath } from "@/lib/links";
 
 const meeting = currentMeeting;
 const photo = meeting.photo;
+const photoWebSrc = withBasePath(photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg");
+const photoFullSrc = photo?.fullSrc ? withBasePath(photo.fullSrc) : null;
 ---
 
 <BaseLayout title="Group Photo">
@@ -16,13 +19,13 @@ const photo = meeting.photo;
 
     <section class="panel" style="padding: 1.5rem;">
       <img
-        src={photo?.webSrc ?? "/images/miDNAno2026_group_2_web.jpg"}
+        src={photoWebSrc}
         alt={photo?.alt ?? "Group photo"}
         style="display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line);"
       />
-      {photo?.fullSrc && (
+      {photoFullSrc && (
         <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
-          <a class="button secondary" href={photo.fullSrc} download>
+          <a class="button secondary" href={photoFullSrc} download>
             Download Full-Resolution Original
           </a>
         </div>
