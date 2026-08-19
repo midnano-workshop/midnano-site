@@ -32,13 +32,6 @@ const universities = [...new Map(labs.map((lab) => [lab.university, {
           <p class="eyebrow">{lab.university}</p>
           <h2 class="lab-name">{lab.name}</h2>
           <p class="meta">{lab.location}</p>
-          {lab.representedBy && lab.representedBy.length > 0 && (
-            <ul class="lab-members">
-              {lab.representedBy.map((name) => (
-                <li>{name}</li>
-              ))}
-            </ul>
-          )}
         </article>
       ))}
     </div>
@@ -48,17 +41,5 @@ const universities = [...new Map(labs.map((lab) => [lab.university, {
 <style>
   .lab-name {
     font-size: clamp(1.25rem, 2.1vw, 1.9rem);
-  }
-
-  .lab-members {
-    margin: 0.6rem 0 0;
-    padding-left: 1.15rem;
-    color: var(--muted);
-    font-size: 0.96rem;
-    line-height: 1.25;
-  }
-
-  .lab-members li + li {
-    margin-top: 0.15rem;
   }
 </style>

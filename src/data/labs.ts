@@ -18,7 +18,25 @@ export const participatingLabs: ParticipatingLab[] = [
     latitude: 40.0029,
     longitude: -83.0147,
     isHost: true,
-    representedBy: ["Carlos Castro", "Kehao Huang", "Nick Vantangoli", "Yin Wei", "Zachary Zhao", "Max Ma", "Teng Teng"]
+    representedBy: ["Kehao Huang", "Nick Vantangoli", "Yin Wei", "Zachary Zhao", "Max Ma", "Teng Teng"]
+  },
+    {
+    name: "Goncalves-Schmidt Lab",
+    university: "Kent State University",
+    location: "Kent, Ohio",
+    stateCode: "OH",
+    latitude: 41.1460,
+    longitude: -81.3439,
+    representedBy: []
+  },
+    {
+    name: "Sensale Lab",
+    university: "Indiana University",
+    location: "Indianapolis, Indiana",
+    stateCode: "IN",
+    latitude: 39.7739,
+    longitude: -86.1762,
+    representedBy: []
   },
   {
     name: "Bundschuh Lab",
@@ -71,8 +89,8 @@ export const participatingLabs: ParticipatingLab[] = [
     university: "Carnegie Mellon University",
     location: "Pittsburgh, Pennsylvania",
     stateCode: "PA",
-    latitude: 40.4433,
-    longitude: -79.9436,
+    latitude: 40.24, 
+    longitude: -79.75,
     representedBy: ["Lainie Beauchemin", "AJ Vetturini", "Praneetha Sundar Prakash"]
   },
   {
